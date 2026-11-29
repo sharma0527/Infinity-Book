@@ -239,8 +239,6 @@ io.on('connection', (socket) => {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/history', historyRoutes);
-const interviewRoutes = require('./routes/interview');
-app.use('/api/interview', interviewRoutes);
 
 // Health Route for keep-warm pings
 app.get('/health', (req, res) => {
@@ -369,7 +367,7 @@ app.post('/api/chat', async (req, res) => {
 
   // Save the latest user message to DB
   const lastUserMsg = messages[messages.length - 1];
-  if (lastUserMsg && lastUserMsg.role === 'user' && chatId && userId) {
+  if (lastUserMsg && lastUserMsg.role === 'user' && chatId && userId && mongoose.connection.readyState === 1) {
       try {
           await Chat.create({
               userId,
@@ -433,14 +431,14 @@ Always prioritize correctness, clarity, and usefulness.`;
   if (!success) {
     console.warn(`[Failover] Both providers failed or keys are missing. Streaming local mock response.`);
     const mockAnswer = `Hello! I am Infinity AI, your intelligent copilot. I am here to help you brainstorm and organize your book. You can:\n- Write and sketch collaboratively in real-time.\n- Manage multiple pages using the navigation arrows.\n- Export your work at any time.\n\nWhat would you like to build or discuss next?`;
-    if (chatId && userId) {
+    if (chatId && userId && mongoose.connection.readyState === 1) {
         Chat.create({ userId, chatId, role: 'assistant', message: mockAnswer }).catch(console.error);
     }
     return streamMockResponse(res, messages);
   }
 
   // Save successful AI response to DB
-  if (chatId && userId && fullResponseText) {
+  if (chatId && userId && fullResponseText && mongoose.connection.readyState === 1) {
       Chat.create({
           userId,
           chatId,
@@ -505,15 +503,21 @@ console.log("JWT_SECRET:", process.env.JWT_SECRET ? "FOUND" : "MISSING");
 async function startServer() {
   try {
     console.log("Connecting to MongoDB...");
-    const conn = await connectDB();
-    if (!conn) {
-      throw new Error("MongoDB Connection Failed");
+    let conn = null;
+    try {
+      conn = await connectDB();
+    } catch (dbErr) {
+      console.warn("⚠️ MongoDB connection error:", dbErr.message);
     }
-    console.log("✅ MongoDB Connected Successfully.");
+    if (conn) {
+      console.log("✅ MongoDB Connected Successfully.");
+    } else {
+      console.warn("⚠️ MongoDB unavailable — starting server without DB persistence.");
+    }
 
-    // Bind the port immediately so Render's health scan succeeds right away.
+    // Bind the port immediately so health checks and /api/chat succeed.
     server.listen(PORT, () => {
-      console.log(`≡ƒÜÇ Server running on port ${PORT}`);
+      console.log(`🚀 Server running on port ${PORT}`);
     });
 
     // Verify SMTP in the background — never block server startup on this.
