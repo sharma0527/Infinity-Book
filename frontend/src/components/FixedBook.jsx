@@ -9,7 +9,7 @@ export default function FixedBook() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  if (isMobile) return null; // Hide 3D background elements on mobile to center the notebook and avoid overflows
+  if (isMobile) return null;
 
   return (
     <div style={styles.bookContainer}>
@@ -25,36 +25,42 @@ export default function FixedBook() {
 const styles = {
   bookContainer: {
     position: 'absolute',
-    top: '12%',
+    top: '16px',
     left: '50%',
     transform: 'translateX(-50%) perspective(1200px) rotateX(15deg)',
     display: 'flex',
     justifyContent: 'center',
     width: '1000px',
-    height: '650px',
-    zIndex: -1,
+    height: 'min(590px, calc(100% - 156px))',
+    zIndex: 0,
     pointerEvents: 'none'
   },
   leftCover: {
     width: '490px',
-    height: '630px',
-    background: 'linear-gradient(to right, #2a2a2a, #1a1a1a)',
-    borderRadius: '8px 0 0 8px',
-    boxShadow: '-10px 15px 30px rgba(0,0,0,0.5)'
+    height: '100%',
+    background: 'linear-gradient(to right, #23201c, #1a1815)',
+    borderRadius: '10px 0 0 10px',
+    border: '1px solid rgba(239, 233, 222, 0.08)',
+    borderRight: 'none',
+    boxShadow: '-12px 18px 36px rgba(0, 0, 0, 0.5)'
   },
   spine: {
     width: '40px',
-    height: '630px',
-    background: 'linear-gradient(to right, #1a1a1a, #0a0a0a, #1a1a1a)',
-    borderRadius: '4px'
+    height: '100%',
+    background: 'linear-gradient(to right, #171512, #0e0d0b, #171512)',
+    borderTop: '1px solid rgba(239, 233, 222, 0.06)',
+    borderBottom: '1px solid rgba(239, 233, 222, 0.06)',
+    borderRadius: '2px'
   },
   rightCover: {
     width: '490px',
-    height: '630px',
-    background: 'linear-gradient(to left, #2a2a2a, #1a1a1a)',
-    borderRadius: '0 8px 8px 0',
+    height: '100%',
+    background: 'linear-gradient(to left, #23201c, #1a1815)',
+    borderRadius: '0 10px 10px 0',
+    border: '1px solid rgba(239, 233, 222, 0.08)',
+    borderLeft: 'none',
     position: 'relative',
-    boxShadow: '10px 15px 30px rgba(0,0,0,0.5)'
+    boxShadow: '12px 18px 36px rgba(0, 0, 0, 0.5)'
   },
   pagesStack: {
     position: 'absolute',
@@ -62,8 +68,8 @@ const styles = {
     bottom: '4px',
     left: '0',
     right: '4px',
-    background: '#e0dfd5',
+    background: '#e7e1d4',
     borderRadius: '0 6px 6px 0',
-    boxShadow: 'inset -5px 0 10px rgba(0,0,0,0.05)'
+    boxShadow: 'inset -6px 0 12px rgba(0, 0, 0, 0.08)'
   }
 };

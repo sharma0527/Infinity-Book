@@ -7,7 +7,7 @@ import SaveMenu from "./components/SaveMenu";
 import FlowingMenu from "./components/FlowingMenu";
 import AIAssistant from "./components/AIAssistant";
 import HomePage from "./components/HomePage";
-import { ChevronLeft, ChevronRight, Home, Sparkles, Menu, X as XIcon, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, Menu, X as XIcon, LogOut, LogIn, MessageSquare } from "lucide-react";
 import { auth, db } from "./firebase";
 import AuthModal from "./components/AuthModal";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -361,8 +361,7 @@ export default function App() {
     .map((page, idx) => ({ page, idx }))
     .filter(({ page }) => hasContent(page))
     .map(({ page, idx }) => ({
-      text: `Pg ${idx + 1} • ${getPageTopic(page.html)} • ${new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`,
-      image: `https://picsum.photos/600/400?random=${idx + 1}`,
+      text: `Page ${idx + 1} · ${getPageTopic(page.html)}`,
       originalIndex: idx
     }));
 
@@ -378,95 +377,69 @@ export default function App() {
               onClick={() => setSidebarOpen(false)}
               style={{
                 position: 'absolute',
-                top: 0, left: 0, right: 0, bottom: 0,
-                background: 'rgba(0,0,0,0.65)',
-                backdropFilter: 'blur(5px)',
-                zIndex: 490,
-                animation: 'shareFadeIn 0.25s ease'
+                inset: 0,
+                background: 'rgba(12, 11, 9, 0.72)',
+                zIndex: 490
               }}
             />
           )}
 
-          {/* Floating Mobile Sidebar Trigger Menu Button */}
-          {isMobile && (
-            <button
-              onClick={() => setSidebarOpen(true)}
-              style={{
-                position: 'absolute',
-                top: '15px',
-                left: '15px',
-                zIndex: 150,
-                background: 'rgba(18, 18, 29, 0.8)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#fff',
-                borderRadius: '50%',
-                width: '40px',
-                height: '40px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(0,0,0,0.4)',
-                transition: 'all 0.2s'
-              }}
-              title="Open Navigation Menu"
-            >
-              <Menu size={20} />
-            </button>
-          )}
-
-          {/* SIDEBAR NAVIGATION using FlowingMenu */}
+          {/* SIDEBAR NAVIGATION */}
           <div style={isMobile ? {
             position: "absolute",
             left: 0,
             top: 0,
             bottom: 0,
-            width: "280px",
+            width: "260px",
             transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
-            transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+            transition: "transform 260ms var(--ease-out)",
             zIndex: 500,
-            background: "#120F17",
-            borderRight: "1px solid rgba(255,255,255,0.1)",
+            background: "var(--bg-deepest)",
+            borderRight: "1px solid var(--border-hairline)",
             display: "flex",
             flexDirection: "column",
-            boxShadow: sidebarOpen ? "0 0 35px rgba(0,0,0,0.8)" : "none"
+            boxShadow: sidebarOpen ? "0 0 36px rgba(0, 0, 0, 0.6)" : "none"
           } : styles.sidebarWrap}>
             <div style={styles.sidebarHeader}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button onClick={() => window.location.href = '/'} style={{ ...styles.homeBtn, flex: 1 }} title="Return to Home Page">
-                  <Home size={20} color="#fff" />
-                  <span style={styles.homeText}>HOME</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <button type="button" onClick={() => window.location.href = '/'} style={{ ...styles.homeBtn, flex: 1 }} title="Return to home">
+                  <Home size={16} strokeWidth={1.5} color="var(--text-secondary)" />
+                  <span style={styles.homeText}>Home</span>
                 </button>
                 {isMobile && (
                   <button 
+                    type="button"
                     onClick={() => setSidebarOpen(false)}
                     style={{
-                      background: 'rgba(255,255,255,0.05)',
-                      border: 'none',
-                      color: '#94a3b8',
+                      background: 'var(--bg-raised)',
+                      border: '1px solid var(--border-hairline)',
+                      color: 'var(--text-secondary)',
                       cursor: 'pointer',
-                      borderRadius: '50%',
-                      width: '32px',
-                      height: '32px',
+                      borderRadius: '8px',
+                      width: '36px',
+                      height: '36px',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      marginLeft: '10px'
+                      justifyContent: 'center'
                     }}
+                    aria-label="Close navigation menu"
                   >
-                    <XIcon size={16} />
+                    <XIcon size={16} strokeWidth={1.5} />
                   </button>
                 )}
               </div>
               <button 
+                type="button"
                 onClick={() => window.location.href = '/chatbot.ai/index.html'} 
-                style={{ ...styles.homeBtn, background: 'linear-gradient(135deg,#5ea2ff,#ff5fa2)', border: 'none', justifyContent: 'center' }} 
-                title="Open Infinity GPT"
+                style={{ ...styles.homeBtn, background: 'var(--bg-raised)', border: '1px solid var(--border-strong)' }} 
+                title="Open Infinity Intelligence"
               >
-                <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#fff', lineHeight: '20px' }}>∞</span>
-                <span style={styles.homeText}>INFINITY INTELLIGENCE</span>
+                <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--accent)', lineHeight: 1 }}>∞</span>
+                <span style={styles.homeText}>Infinity Intelligence</span>
               </button>
+            </div>
+            <div style={{ padding: '16px 16px 4px', fontSize: '12px', fontWeight: '500', color: 'var(--text-muted)' }}>
+              Pages
             </div>
             <div style={styles.menuContainer}>
               <FlowingMenu
@@ -476,27 +449,28 @@ export default function App() {
                   if (isMobile) setSidebarOpen(false);
                 }}
                 speed={15}
-                textColor="#ffffff"
-                bgColor="#1a1a1d"
-                marqueeBgColor="#4a90e2"
-                marqueeTextColor="#ffffff"
-                borderColor="#333333"
+                textColor="#efe9de"
+                bgColor="#12110f"
+                marqueeBgColor="#262421"
+                marqueeTextColor="#efe9de"
+                borderColor="rgba(239, 233, 222, 0.08)"
               />
             </div>
             <div style={styles.sidebarFooter}>
               {isAuthenticated ? (
-                <button onClick={handleLogout} style={{ ...styles.homeBtn, background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', width: '100%', justifyContent: 'center' }} title="Log out">
-                  <LogOut size={20} color="#ef4444" />
-                  <span style={{ ...styles.homeText, color: '#ef4444' }}>LOGOUT</span>
+                <button type="button" onClick={handleLogout} style={{ ...styles.homeBtn, background: 'rgba(229, 72, 77, 0.12)', border: '1px solid rgba(229, 72, 77, 0.24)', color: 'var(--negative)', width: '100%' }} title="Log out">
+                  <LogOut size={16} strokeWidth={1.5} color="var(--negative)" />
+                  <span style={{ ...styles.homeText, color: 'var(--negative)' }}>Log out</span>
                 </button>
               ) : (
                 <button 
+                  type="button"
                   onClick={() => setIsAuthModalOpen(true)} 
-                  style={{ ...styles.homeBtn, background: 'linear-gradient(135deg, #10a37f, #3b82f6)', border: 'none', width: '100%', justifyContent: 'center' }} 
-                  title="Sign In"
+                  style={{ ...styles.homeBtn, background: 'var(--accent)', border: 'none', width: '100%' }} 
+                  title="Sign in"
                 >
-                  <Sparkles size={20} color="#fff" />
-                  <span style={styles.homeText}>SIGN IN</span>
+                  <LogIn size={16} strokeWidth={1.5} color="#12110f" />
+                  <span style={{ ...styles.homeText, color: '#12110f', fontWeight: '600' }}>Sign in</span>
                 </button>
               )}
             </div>
@@ -508,189 +482,195 @@ export default function App() {
               setIsAuthModalOpen(false);
               handleLogin();
             }} />
-            <SaveMenu pages={pages} current={current} />
 
-            {/* SHARE MENU */}
-            <ShareMenu collaborators={collaborators} />
+            {/* TOP BAR */}
+            <header style={{
+              height: '56px',
+              padding: isMobile ? '0 16px' : '0 24px',
+              borderBottom: '1px solid var(--border-hairline)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'var(--bg-page)',
+              position: 'relative',
+              zIndex: 210
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {isMobile && (
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(true)}
+                    style={{
+                      background: 'var(--bg-raised)',
+                      border: '1px solid var(--border-strong)',
+                      color: 'var(--text-primary)',
+                      borderRadius: '8px',
+                      width: '36px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                    title="Open navigation menu"
+                  >
+                    <Menu size={16} strokeWidth={1.5} />
+                  </button>
+                )}
 
-            {/* 3D BOOK VISUAL (Auto-hides on mobile) */}
-            <FixedBook />
+                <div style={styles.pageIndicatorWrapper}>
+                  <span style={styles.pageText}>Page</span>
+                  <input
+                    type="text"
+                    value={jumpPage !== "" ? jumpPage : (current + 1)}
+                    onFocus={() => setJumpPage((current + 1).toString())}
+                    onBlur={() => {
+                      const parsed = parseInt(jumpPage, 10);
+                      if (!isNaN(parsed) && parsed > 0 && parsed <= pages.length) {
+                        setCurrent(parsed - 1);
+                      }
+                      setJumpPage("");
+                    }}
+                    onChange={(e) => setJumpPage(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.target.blur();
+                      }
+                    }}
+                    style={styles.pageInput}
+                    title="Type page number and press Enter"
+                  />
+                  <span style={styles.pageText}>/ {pages.length}</span>
+                </div>
+              </div>
 
-            {/* EDITABLE/DRAWABLE LAYER */}
-            <HybridPage
-              html={pages[current].html}
-              setHtml={updatePageHtml}
-              strokes={pages[current].strokes}
-              setStrokes={updatePageStrokes}
-              mode={mode}
-              activeTool={activeTool}
-              activeColor={activeColor}
-              activeFont={activeFont}
-              isViewOnly={isViewOnly}
-            />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <SaveMenu pages={pages} current={current} />
+                <ShareMenu collaborators={collaborators} />
+              </div>
+            </header>
 
-            {/* CHAT INPUT AND MODE TOGGLE (Hidden in View Mode) */}
-            {!isViewOnly && (
-              <ChatBar 
-                addText={addText}
-                addImage={addImage}
-                mode={mode} 
-                setMode={setMode} 
+            <div style={{ position: 'relative', flex: 1, width: '100%' }}>
+              {/* 3D BOOK VISUAL (Auto-hides on mobile) */}
+              <FixedBook />
+
+              {/* EDITABLE/DRAWABLE LAYER */}
+              <HybridPage
+                html={pages[current].html}
+                setHtml={updatePageHtml}
+                strokes={pages[current].strokes}
+                setStrokes={updatePageStrokes}
+                mode={mode}
                 activeTool={activeTool}
-                setActiveTool={setActiveTool}
                 activeColor={activeColor}
-                setActiveColor={setActiveColor}
                 activeFont={activeFont}
-                setActiveFont={setActiveFont}
+                isViewOnly={isViewOnly}
               />
-            )}
 
-            {/* NAVIGATION (Unlimited Pages Support) */}
-            <div style={isMobile ? {
-              position: "absolute",
-              bottom: "165px",
-              width: "100%",
-              display: "flex",
-              justifyContent: "space-between",
-              padding: "0 16px",
-              boxSizing: "border-box",
-              pointerEvents: "none",
-              zIndex: 90
-            } : styles.navContainer}>
+              {/* CHAT INPUT AND MODE TOGGLE (Hidden in View Mode) */}
+              {!isViewOnly && (
+                <ChatBar 
+                  addText={addText}
+                  addImage={addImage}
+                  mode={mode} 
+                  setMode={setMode} 
+                  activeTool={activeTool}
+                  setActiveTool={setActiveTool}
+                  activeColor={activeColor}
+                  setActiveColor={setActiveColor}
+                  activeFont={activeFont}
+                  setActiveFont={setActiveFont}
+                />
+              )}
+
+              {/* PAGE NAVIGATION */}
               <div style={isMobile ? {
                 position: "absolute",
-                top: "-35px",
-                left: "50%",
-                transform: "translateX(-50%)",
+                bottom: "165px",
+                width: "100%",
                 display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                background: "rgba(0,0,0,0.65)",
-                padding: "4px 12px",
-                borderRadius: "20px",
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                pointerEvents: "auto"
-              } : styles.pageIndicatorWrapper}>
-                <span style={styles.pageText}>Page</span>
-                <input
-                  type="text"
-                  value={jumpPage !== "" ? jumpPage : (current + 1)}
-                  onFocus={() => setJumpPage((current + 1).toString())}
-                  onBlur={() => {
-                    const parsed = parseInt(jumpPage, 10);
-                    if (!isNaN(parsed) && parsed > 0 && parsed <= pages.length) {
-                      setCurrent(parsed - 1);
-                    }
-                    setJumpPage("");
-                  }}
-                  onChange={(e) => setJumpPage(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.target.blur();
-                    }
-                  }}
-                  style={styles.pageInput}
-                  title="Type number and press Enter to jump"
-                />
-                <span style={styles.pageText}>of {pages.length}</span>
+                justifyContent: "space-between",
+                padding: "0 16px",
+                boxSizing: "border-box",
+                pointerEvents: "none",
+                zIndex: 90
+              } : styles.navContainer}>
+                <button
+                  type="button"
+                  onClick={prevPage}
+                  style={{ ...styles.navBtn, opacity: current === 0 ? 0.3 : 1 }}
+                  disabled={current === 0}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft size={18} strokeWidth={1.5} color="var(--text-primary)" />
+                </button>
+                <button 
+                  type="button"
+                  onClick={nextPage} 
+                  style={styles.navBtn}
+                  aria-label="Next page"
+                >
+                  <ChevronRight size={18} strokeWidth={1.5} color="var(--text-primary)" />
+                </button>
               </div>
-              <button
-                onClick={prevPage}
-                style={isMobile ? {
-                  background: "rgba(0,0,0,0.7)",
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  borderRadius: "50%",
-                  width: "40px",
-                  height: "40px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  pointerEvents: "auto",
-                  transition: "all 0.2s",
-                  opacity: current === 0 ? 0.3 : 1
-                } : { ...styles.navBtn, opacity: current === 0 ? 0.3 : 1 }}
-                disabled={current === 0}
-              >
-                <ChevronLeft size={isMobile ? 24 : 36} color="white" />
-              </button>
-              <button 
-                onClick={nextPage} 
-                style={isMobile ? {
-                  background: "rgba(0,0,0,0.7)",
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  borderRadius: "50%",
-                  width: "40px",
-                  height: "40px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  pointerEvents: "auto",
-                  transition: "all 0.2s"
-                } : styles.navBtn}
-              >
-                <ChevronRight size={isMobile ? 24 : 36} color="white" />
-              </button>
             </div>
           </div>
 
           {/* AI VOICE ORB & PANEL TRIGGER */}
           <button 
+            type="button"
             ref={orbRef}
             onPointerDown={handleOrbPointerDown}
             onClick={handleOrbClick}
             style={isMobile ? {
               position: 'absolute',
-              bottom: '225px',
+              bottom: '220px',
               right: '16px',
-              height: '40px',
-              padding: '0 14px',
-              borderRadius: '20px',
-              background: 'linear-gradient(135deg, rgba(115,165,255,0.9), rgba(255,95,162,0.9))',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              boxShadow: '0 8px 30px rgba(255, 95, 162, 0.4)',
+              height: '36px',
+              padding: '0 12px',
+              borderRadius: '8px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
               cursor: 'pointer',
               zIndex: 100,
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              color: '#fff',
-              fontWeight: 'bold',
-              fontSize: '12px',
-              transform: aiPanelOpen ? 'scale(0)' : 'scale(1)',
+              gap: '8px',
+              color: 'var(--text-primary)',
+              fontWeight: '500',
+              fontSize: '13px',
+              opacity: aiPanelOpen ? 0 : 1,
               pointerEvents: aiPanelOpen ? 'none' : 'auto',
             } : {
               position: 'absolute',
               ...(orbPos 
                 ? { left: orbPos.x + 'px', top: orbPos.y + 'px', right: 'auto', bottom: 'auto' } 
-                : { bottom: '40px', right: '40px' }),
-              height: '50px',
-              padding: '0 24px',
-              borderRadius: '25px',
-              background: 'linear-gradient(135deg, rgba(115,165,255,0.8), rgba(255,95,162,0.8))',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              boxShadow: '0 8px 30px rgba(255, 95, 162, 0.3), inset 0 0 10px rgba(255,255,255,0.2)',
+                : { bottom: '24px', right: '24px' }),
+              height: '38px',
+              padding: '0 14px',
+              borderRadius: '10px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45)',
               cursor: isDraggingOrb ? 'grabbing' : 'pointer',
               zIndex: 100,
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
-              color: '#fff',
-              fontWeight: 'bold',
-              fontSize: '15px',
-              transition: isDraggingOrb ? 'none' : 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-              transform: aiPanelOpen ? 'scale(0)' : 'scale(1)',
+              gap: '8px',
+              color: 'var(--text-primary)',
+              fontWeight: '500',
+              fontSize: '13px',
+              transition: isDraggingOrb ? 'none' : 'opacity 180ms var(--ease-out), transform 180ms var(--ease-out)',
+              opacity: aiPanelOpen ? 0 : 1,
+              transform: aiPanelOpen ? 'translateY(6px)' : 'translateY(0)',
               pointerEvents: aiPanelOpen ? 'none' : 'auto',
               touchAction: 'none'
             }}
             title="Ask Infinity Intelligence"
           >
-            <Sparkles color="#fff" size={isMobile ? 16 : 20} />
-            Ask Infinity Intelligence
+            <MessageSquare color="var(--accent)" size={16} strokeWidth={1.5} />
+            <span>Ask Intelligence</span>
           </button>
 
           {/* AI DRAGGABLE FLOATING PANEL */}
@@ -699,57 +679,68 @@ export default function App() {
               ref={panelRef}
               style={isMobile ? {
                 position: 'absolute',
-                top: '10px',
-                left: '10px',
-                right: '10px',
-                bottom: '10px',
-                background: 'rgba(15, 23, 42, 0.95)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '16px',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
+                top: '12px',
+                left: '12px',
+                right: '12px',
+                bottom: '12px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: '14px',
+                boxShadow: '0 24px 48px rgba(0, 0, 0, 0.55)',
                 zIndex: 510,
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
               } : {
                 position: 'absolute',
-                top: panelPos ? panelPos.y + 'px' : Math.max(10, (orbPos ? orbPos.y : window.innerHeight - 40) - 620) + 'px',
-                left: panelPos ? panelPos.x + 'px' : Math.max(10, (orbPos ? orbPos.x : window.innerWidth - 40) - 440) + 'px',
-                width: '420px',
-                height: '600px',
-                background: 'rgba(15, 23, 42, 0.85)',
-                backdropFilter: 'blur(20px)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '16px',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+                top: panelPos ? panelPos.y + 'px' : Math.max(12, (orbPos ? orbPos.y : window.innerHeight - 24) - 610) + 'px',
+                left: panelPos ? panelPos.x + 'px' : Math.max(12, (orbPos ? orbPos.x : window.innerWidth - 24) - 420) + 'px',
+                width: '400px',
+                height: '580px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: '14px',
+                boxShadow: '0 24px 48px rgba(0, 0, 0, 0.55)',
                 zIndex: 110,
                 display: 'flex',
                 flexDirection: 'column',
-                overflow: 'hidden',
-                transition: isDraggingPanel ? 'none' : 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                overflow: 'hidden'
               }}>
               <div 
                 onPointerDown={isMobile ? null : handlePanelPointerDown}
                 style={{ 
-                  padding: '15px 20px', 
-                  borderBottom: '1px solid rgba(255,255,255,0.1)', 
+                  height: '48px',
+                  padding: '0 16px', 
+                  borderBottom: '1px solid var(--border-hairline)', 
                   display: 'flex', 
                   justifyContent: 'space-between', 
                   alignItems: 'center',
                   cursor: isMobile ? 'default' : 'grab',
-                  background: 'rgba(255,255,255,0.02)',
+                  background: 'var(--bg-deepest)',
                   touchAction: 'none'
                 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', pointerEvents: 'none' }}>
-                  <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#10a37f' }}>∞</span>
-                  <span style={{ color: '#fff', fontWeight: 'bold', letterSpacing: '1px', fontSize: '14px' }}>INFINITY INTELLIGENCE</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', pointerEvents: 'none' }}>
+                  <span style={{ fontSize: '18px', fontWeight: '600', color: 'var(--accent)' }}>∞</span>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: '500', fontSize: '14px' }}>Infinity Intelligence</span>
                 </div>
                 <button 
+                  type="button"
                   onClick={() => setAiPanelOpen(false)}
-                  style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '20px', padding: '5px' }}
+                  style={{
+                    background: 'var(--bg-raised)',
+                    border: '1px solid var(--border-hairline)',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  aria-label="Close assistant panel"
                 >
-                  ✕
+                  <XIcon size={14} strokeWidth={1.5} />
                 </button>
               </div>
               <iframe 
@@ -768,64 +759,66 @@ const styles = {
     position: "relative",
     width: "100%",
     height: "100vh",
-    background: "radial-gradient(circle at center, #2c3e50 0%, #1a1a1d 100%)",
+    background: "var(--bg-page)",
     overflow: "hidden",
-    fontFamily: "system-ui, -apple-system, sans-serif",
+    fontFamily: "var(--font-sans)",
     display: "flex"
   },
   sidebarWrap: {
-    width: "320px",
+    width: "260px",
     height: "100%",
-    borderRight: "1px solid rgba(255,255,255,0.1)",
+    borderRight: "1px solid var(--border-hairline)",
     zIndex: 10,
     display: "flex",
     flexDirection: "column",
-    background: "#120F17"
+    background: "var(--bg-deepest)"
   },
   sidebarHeader: {
-    padding: "20px",
-    borderBottom: "1px solid rgba(255,255,255,0.1)",
+    padding: "16px",
+    borderBottom: "1px solid var(--border-hairline)",
     display: "flex",
     flexDirection: "column",
-    gap: "12px",
+    gap: "8px",
     alignItems: "stretch"
   },
   sidebarFooter: {
-    padding: "20px",
-    borderTop: "1px solid rgba(255,255,255,0.1)",
+    padding: "16px",
+    borderTop: "1px solid var(--border-hairline)",
     display: "flex",
     flexDirection: "column",
-    gap: "12px",
+    gap: "8px",
     alignItems: "stretch",
-    background: "#0c0a0f"
+    background: "var(--bg-deepest)"
   },
   homeBtn: {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "10px",
-    background: "rgba(255,255,255,0.1)",
-    border: "1px solid rgba(255,255,255,0.2)",
-    padding: "10px 20px",
+    gap: "8px",
+    height: "36px",
+    background: "var(--bg-raised)",
+    border: "1px solid var(--border-hairline)",
+    padding: "0 12px",
     borderRadius: "8px",
     cursor: "pointer",
-    transition: "background 0.2s"
+    transition: "background-color 150ms var(--ease-out)"
   },
   homeText: {
-    color: "#fff",
-    fontSize: "16px",
-    fontWeight: "bold",
-    letterSpacing: "1px",
-    textTransform: "uppercase"
+    color: "var(--text-primary)",
+    fontSize: "13px",
+    fontWeight: "500"
   },
   menuContainer: {
     flex: 1,
-    position: "relative"
+    position: "relative",
+    overflow: "hidden"
   },
   mainContentWrap: {
     flex: 1,
     position: "relative",
-    height: "100%"
+    height: "100%",
+    display: "flex",
+    flexDirection: "column"
   },
   navContainer: {
     position: "absolute",
@@ -833,53 +826,52 @@ const styles = {
     width: "100%",
     display: "flex",
     justifyContent: "space-between",
-    padding: "0 50px",
+    padding: "0 32px",
     transform: "translateY(-50%)",
     boxSizing: "border-box",
     pointerEvents: "none"
   },
   navBtn: {
-    background: "rgba(0,0,0,0.5)",
-    border: "2px solid rgba(255,255,255,0.1)",
-    borderRadius: "50%",
-    width: "60px",
-    height: "60px",
+    background: "var(--bg-card)",
+    border: "1px solid var(--border-strong)",
+    borderRadius: "10px",
+    width: "40px",
+    height: "40px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     cursor: "pointer",
     pointerEvents: "auto",
-    transition: "all 0.2s"
+    transition: "background-color 150ms var(--ease-out)"
   },
   pageIndicatorWrapper: {
-    position: "absolute",
-    top: "-300px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    display: "flex",
+    display: "inline-flex",
     alignItems: "center",
-    gap: "8px",
-    background: "rgba(0,0,0,0.4)",
-    padding: "6px 16px",
-    borderRadius: "20px",
-    backdropFilter: "blur(10px)",
-    border: "1px solid rgba(255,255,255,0.1)"
+    gap: "6px",
+    background: "var(--bg-raised)",
+    height: "32px",
+    padding: "0 12px",
+    borderRadius: "8px",
+    border: "1px solid var(--border-hairline)",
+    fontFamily: "var(--font-mono)",
+    fontVariantNumeric: "tabular-nums"
   },
   pageText: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: "14px",
-    letterSpacing: "1px",
-    textTransform: "uppercase"
+    color: "var(--text-secondary)",
+    fontSize: "12px"
   },
   pageInput: {
-    width: "40px",
+    width: "28px",
     background: "transparent",
     border: "none",
-    borderBottom: "1px solid white",
-    color: "white",
-    fontSize: "16px",
-    fontWeight: "bold",
+    borderBottom: "1px solid var(--border-strong)",
+    color: "var(--text-primary)",
+    fontSize: "13px",
+    fontWeight: "500",
+    fontFamily: "var(--font-mono)",
+    fontVariantNumeric: "tabular-nums",
     textAlign: "center",
-    outline: "none"
+    outline: "none",
+    padding: 0
   }
 };

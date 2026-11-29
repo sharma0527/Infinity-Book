@@ -153,7 +153,7 @@ function MenuItem({ text, image, speed, textColor, marqueeBgColor, marqueeTextCo
             {[...Array(repetitions)].map((_, idx) => (
               <div className="marquee__part" key={idx} style={{ color: marqueeTextColor }}>
                 <span>{text}</span>
-                <div className="marquee__img" style={{ backgroundImage: `url(${image})` }} />
+                {image && <div className="marquee__img" style={{ backgroundImage: `url(${image})` }} />}
               </div>
             ))}
           </div>

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef as useRefCB } from "react";
-import { Send, Type, PenTool, Edit2, Highlighter, Mic, ImagePlus, Home, Settings, GripHorizontal, Minimize2, Maximize2 } from 'lucide-react';
+import { Type, PenTool, Edit2, Highlighter, Mic, ImagePlus, Home, SlidersHorizontal, Minimize2 } from 'lucide-react';
 import Dock from './Dock';
-// eslint-disable-next-line no-unused-vars
-import { motion } from 'motion/react';
+import { motion as Motion } from 'motion/react';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from "../firebase";
 
@@ -148,37 +147,34 @@ export default function ChatBar({
   if (activeTool === 'highlighter') colorsToShow = HIGHLIGHTER_COLORS;
 
   return (
-    <motion.div 
+    <Motion.div 
       drag
       dragMomentum={false}
       layout
       style={{
         position: "absolute",
-        bottom: isMinimized ? (isMobile ? "20px" : "40px") : (isMobile ? "10px" : "20px"),
+        bottom: isMinimized ? (isMobile ? "20px" : "24px") : (isMobile ? "12px" : "20px"),
         left: "50%",
         x: "-50%",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: isMinimized ? "0" : (isMobile ? "6px" : "10px"),
+        gap: isMinimized ? "0" : (isMobile ? "6px" : "8px"),
         zIndex: 1000,
-        width: isMinimized ? "68px" : (isMobile ? "94vw" : "auto"),
-        height: isMinimized ? "68px" : "auto",
-        borderRadius: isMinimized ? "50%" : "24px",
-        background: isMinimized ? "rgba(18, 18, 29, 0.85)" : "transparent",
-        backdropFilter: isMinimized ? "blur(25px)" : "none",
-        border: isMinimized ? `2.5px solid ${activeColor}` : "none",
-        boxShadow: isMinimized 
-          ? `0 0 30px ${activeColor}bb, 0 10px 40px rgba(0,0,0,0.65), inset 0 0 15px rgba(255,255,255,0.15)` 
+        width: isMinimized ? "56px" : (isMobile ? "94vw" : "auto"),
+        height: isMinimized ? "56px" : "auto",
+        borderRadius: isMinimized ? "50%" : "16px",
+        background: isMinimized ? "var(--bg-card)" : "transparent",
+        border: isMinimized ? "1px solid var(--border-strong)" : "none",
+        boxShadow: isMinimized
+          ? "0 12px 28px rgba(0, 0, 0, 0.45)"
           : "none",
         boxSizing: "border-box",
         cursor: "grab",
         justifyContent: isMinimized ? "center" : "flex-start",
         overflow: isMinimized ? "hidden" : "visible",
-        padding: isMinimized ? "0" : "0"
+        padding: 0
       }}
-      whileTap={{ cursor: "grabbing" }}
-      whileHover={isMinimized ? { scale: 1.08 } : undefined}
     >
       {isMinimized ? (
         <div 
@@ -192,12 +188,10 @@ export default function ChatBar({
             height: "100%",
             cursor: "pointer"
           }}
-          title="Click to expand drawing tools"
+          title="Expand drawing tools"
         >
-          {/* Active Tool Icon */}
           <div style={{
-            transform: "scale(1.15)",
-            color: activeColor,
+            color: "var(--text-primary)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center"
@@ -205,123 +199,102 @@ export default function ChatBar({
             {getToolIcon()}
           </div>
 
-          {/* Tiny notification glow badge */}
           <div style={{
             position: "absolute",
-            top: "8px",
-            right: "8px",
-            width: "10px",
-            height: "10px",
+            top: "10px",
+            right: "10px",
+            width: "8px",
+            height: "8px",
             borderRadius: "50%",
             background: activeColor,
-            boxShadow: `0 0 8px ${activeColor}`,
-            border: "1.5px solid #fff"
+            border: "1px solid var(--bg-card)"
           }} />
         </div>
       ) : (
         <>
-          {/* Header bar with drag handle and minimize button */}
           <div style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
-            padding: "0 14px",
+            padding: "0 12px",
             boxSizing: "border-box",
-            marginBottom: "-4px"
+            marginBottom: "-2px"
           }}>
-            {/* Spacer for symmetry */}
             <div style={{ width: "24px" }} />
-            
-            {/* Drag handle */}
             <div style={{
-              width: "40px",
-              height: "6px",
-              background: "rgba(0,0,0,0.2)",
-              borderRadius: "10px",
-              opacity: 0.5,
+              width: "36px",
+              height: "4px",
+              background: "var(--border-strong)",
+              borderRadius: "4px",
               cursor: "grab"
             }} />
-            
-            {/* Minimize Button */}
             <button 
+              type="button"
               onMouseDown={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 setIsMinimized(true);
               }}
               style={{
-                background: "rgba(255, 255, 255, 0.85)",
-                border: "1px solid rgba(0, 0, 0, 0.15)",
-                color: "#333",
-                borderRadius: "50%",
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-strong)",
+                color: "var(--text-secondary)",
+                borderRadius: "6px",
                 width: "24px",
                 height: "24px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                transition: "all 0.2s ease",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
                 padding: 0
               }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.background = "#fff";
-                e.currentTarget.style.transform = "scale(1.15)";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.background = "rgba(255, 255, 255, 0.85)";
-                e.currentTarget.style.transform = "scale(1)";
-              }}
-              title="Minimize Toolbar"
+              title="Minimize toolbar"
             >
-              <Minimize2 size={12} color="#333" />
+              <Minimize2 size={12} strokeWidth={1.5} />
             </button>
           </div>
 
           {showFontMenu && mode === 'TEXT' && (
             <div style={{
-              background: "rgba(255, 255, 255, 0.75)",
-              padding: isMobile ? "10px" : "15px",
-              borderRadius: "16px",
-              boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
-              width: isMobile ? "92vw" : "480px",
-              backdropFilter: "blur(20px)",
-              border: "1px solid rgba(255, 255, 255, 0.45)",
-              marginBottom: "5px"
+              background: "var(--bg-card)",
+              padding: isMobile ? "12px" : "16px",
+              borderRadius: "12px",
+              boxShadow: "0 16px 36px rgba(0, 0, 0, 0.45)",
+              width: isMobile ? "92vw" : "460px",
+              border: "1px solid var(--border-strong)",
+              marginBottom: "4px"
             }}>
               <span style={{
                 fontSize: "12px",
-                color: "#444",
-                fontWeight: "600",
-                textTransform: "uppercase",
-                letterSpacing: "0.5px"
+                color: "var(--text-secondary)",
+                fontWeight: "500"
               }}>
-                Select Handwriting:
+                Handwriting face
               </span>
               <div style={{
                 display: "grid",
                 gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(3, 1fr)",
-                gap: isMobile ? "6px" : "8px",
-                marginTop: "10px",
+                gap: "8px",
+                marginTop: "8px",
                 maxHeight: "150px",
                 overflowY: "auto",
-                paddingRight: "5px"
+                paddingRight: "4px"
               }}>
                 {FONTS.map(f => (
                   <button 
+                    type="button"
                     key={f}
                     onMouseDown={(e) => handleFontSelect(f, e)}
                     style={{
-                      padding: "8px 4px",
+                      padding: "8px 6px",
                       borderRadius: "8px",
                       cursor: "pointer",
-                      fontSize: isMobile ? "14px" : "16px",
-                      transition: "all 0.1s",
-                      textShadow: "0 1px 1px rgba(0,0,0,0.05)",
+                      fontSize: isMobile ? "14px" : "15px",
                       fontFamily: `"${f}", cursive`,
-                      background: activeFont === f ? '#e0f0ff' : 'transparent',
-                      border: activeFont === f ? '1px solid #4a90e2' : '1px solid #ddd'
+                      color: activeFont === f ? "var(--text-primary)" : "var(--text-secondary)",
+                      background: activeFont === f ? "var(--bg-raised)" : "transparent",
+                      border: activeFont === f ? "1px solid var(--accent)" : "1px solid var(--border-hairline)"
                     }}
                   >
                     {f}
@@ -338,93 +311,99 @@ export default function ChatBar({
             flexWrap: "wrap",
             justifyContent: "center",
             gap: isMobile ? "8px" : "12px",
-            background: "rgba(255, 255, 255, 0.75)",
-            backdropFilter: "blur(20px)",
-            borderRadius: "20px",
-            padding: isMobile ? "6px 12px" : "8px 16px",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
-            border: "1px solid rgba(255, 255, 255, 0.45)",
+            background: "var(--bg-card)",
+            borderRadius: "12px",
+            padding: isMobile ? "6px 10px" : "6px 12px",
+            boxShadow: "0 12px 28px rgba(0, 0, 0, 0.4)",
+            border: "1px solid var(--border-strong)",
             width: "100%",
             boxSizing: "border-box"
           }}>
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", gap: "4px" }}>
               <button 
+                type="button"
                 onMouseDown={(e) => handleToolSelect('pen', e)} 
                 style={{
-                  padding: isMobile ? "5px 8px" : "6px 10px",
+                  height: "32px",
+                  padding: isMobile ? "0 8px" : "0 10px",
                   borderRadius: "8px",
-                  border: "none",
+                  border: activeTool === 'pen' ? "1px solid var(--border-strong)" : "1px solid transparent",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   gap: "6px",
-                  transition: "background 0.2s",
-                  background: activeTool === 'pen' ? '#ddd' : 'transparent'
+                  color: activeTool === 'pen' ? "var(--text-primary)" : "var(--text-secondary)",
+                  background: activeTool === 'pen' ? "var(--bg-raised)" : "transparent"
                 }}
-                title={mode === 'TEXT' ? "Pen Text" : "Pen"}
+                title={mode === 'TEXT' ? "Pen text" : "Pen"}
               >
-                <PenTool size={isMobile ? 14 : 16} color="#333" />
-                {mode === 'TEXT' && <span style={{ fontSize: "11px", fontWeight: "bold", color: "#444" }}>Text Pen</span>}
+                <PenTool size={16} strokeWidth={1.5} />
+                {mode === 'TEXT' && <span style={{ fontSize: "12px", fontWeight: "500" }}>Pen</span>}
               </button>
               
               <button 
+                type="button"
                 onMouseDown={(e) => handleToolSelect('pencil', e)} 
                 style={{
-                  padding: isMobile ? "5px 8px" : "6px 10px",
+                  height: "32px",
+                  padding: isMobile ? "0 8px" : "0 10px",
                   borderRadius: "8px",
-                  border: "none",
+                  border: activeTool === 'pencil' ? "1px solid var(--border-strong)" : "1px solid transparent",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   gap: "6px",
-                  transition: "background 0.2s",
-                  background: activeTool === 'pencil' ? '#ddd' : 'transparent'
+                  color: activeTool === 'pencil' ? "var(--text-primary)" : "var(--text-secondary)",
+                  background: activeTool === 'pencil' ? "var(--bg-raised)" : "transparent"
                 }}
-                title={mode === 'TEXT' ? "Pencil Text" : "Pencil"}
+                title={mode === 'TEXT' ? "Graphite text" : "Pencil"}
               >
-                <Edit2 size={isMobile ? 14 : 16} color="#333" />
-                {mode === 'TEXT' && <span style={{ fontSize: "11px", fontWeight: "bold", color: "#444" }}>Graphite</span>}
+                <Edit2 size={16} strokeWidth={1.5} />
+                {mode === 'TEXT' && <span style={{ fontSize: "12px", fontWeight: "500" }}>Pencil</span>}
               </button>
 
               {mode === 'PEN' && (
                 <button 
+                  type="button"
                   onMouseDown={(e) => handleToolSelect('highlighter', e)} 
                   style={{
-                    padding: isMobile ? "5px 8px" : "6px 10px",
+                    height: "32px",
+                    padding: isMobile ? "0 8px" : "0 10px",
                     borderRadius: "8px",
-                    border: "none",
+                    border: activeTool === 'highlighter' ? "1px solid var(--border-strong)" : "1px solid transparent",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
                     gap: "6px",
-                    transition: "background 0.2s",
-                    background: activeTool === 'highlighter' ? '#ddd' : 'transparent'
+                    color: activeTool === 'highlighter' ? "var(--text-primary)" : "var(--text-secondary)",
+                    background: activeTool === 'highlighter' ? "var(--bg-raised)" : "transparent"
                   }}
                   title="Highlighter"
                 >
-                  <Highlighter size={isMobile ? 14 : 16} color="#333" />
+                  <Highlighter size={16} strokeWidth={1.5} />
                 </button>
               )}
             </div>
             
-            {colorsToShow.length > 0 && <div style={{ width: "1px", height: "20px", background: "#ccc" }} />}
+            {colorsToShow.length > 0 && <div style={{ width: "1px", height: "18px", background: "var(--border-hairline)" }} />}
             
             {colorsToShow.length > 0 && (
-              <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", justifyContent: "center" }}>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "center" }}>
                 {colorsToShow.map(c => (
                   <button
+                    type="button"
                     key={c}
                     onMouseDown={(e) => handleColorSelect(c, e)}
                     style={{
-                      width: isMobile ? "18px" : "22px",
-                      height: isMobile ? "18px" : "22px",
+                      width: "20px",
+                      height: "20px",
                       borderRadius: "50%",
                       cursor: "pointer",
-                      transition: "transform 0.1s",
                       backgroundColor: c,
-                      border: activeColor === c ? '2px solid white' : '2px solid transparent',
-                      boxShadow: activeColor === c ? '0 0 0 2px #333' : 'none'
+                      border: activeColor === c ? "2px solid var(--text-primary)" : "1px solid rgba(255,255,255,0.2)",
+                      padding: 0
                     }}
+                    aria-label={`Select color ${c}`}
                   />
                 ))}
               </div>
@@ -434,17 +413,18 @@ export default function ChatBar({
           {/* Mode Selector */}
           <div style={{
             display: "flex",
-            background: "rgba(255, 255, 255, 0.75)",
-            backdropFilter: "blur(20px)",
-            borderRadius: "20px",
+            gap: "4px",
+            background: "var(--bg-card)",
+            borderRadius: "10px",
             padding: "4px",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
-            border: "1px solid rgba(255, 255, 255, 0.45)",
+            boxShadow: "0 10px 24px rgba(0, 0, 0, 0.35)",
+            border: "1px solid var(--border-strong)",
             width: isMobile ? "100%" : "auto",
             justifyContent: "center",
             boxSizing: "border-box"
           }}>
             <button 
+              type="button"
               onMouseDown={(e) => handleModeChange('TEXT', e)}
               style={{
                 flex: isMobile ? 1 : 'none',
@@ -452,22 +432,23 @@ export default function ChatBar({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                padding: isMobile ? "6px 12px" : "8px 16px",
-                borderRadius: "16px",
+                height: "32px",
+                padding: isMobile ? "0 12px" : "0 16px",
+                borderRadius: "6px",
                 border: "none",
                 cursor: "pointer",
-                transition: "all 0.2s ease",
-                fontFamily: "system-ui, sans-serif",
+                transition: "background-color 150ms var(--ease-out), color 150ms var(--ease-out)",
                 fontWeight: "500",
-                fontSize: isMobile ? "12px" : "14px",
-                background: mode === 'TEXT' ? '#4a90e2' : 'transparent',
-                color: mode === 'TEXT' ? 'white' : '#666'
+                fontSize: "13px",
+                background: mode === 'TEXT' ? "var(--accent)" : "transparent",
+                color: mode === 'TEXT' ? "#12110f" : "var(--text-secondary)"
               }}
             >
-              <Type size={isMobile ? 16 : 18} />
-              <span>Text Mode</span>
+              <Type size={16} strokeWidth={1.5} />
+              <span>Text</span>
             </button>
             <button 
+              type="button"
               onMouseDown={(e) => handleModeChange('PEN', e)}
               style={{
                 flex: isMobile ? 1 : 'none',
@@ -475,20 +456,20 @@ export default function ChatBar({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "6px",
-                padding: isMobile ? "6px 12px" : "8px 16px",
-                borderRadius: "16px",
+                height: "32px",
+                padding: isMobile ? "0 12px" : "0 16px",
+                borderRadius: "6px",
                 border: "none",
                 cursor: "pointer",
-                transition: "all 0.2s ease",
-                fontFamily: "system-ui, sans-serif",
+                transition: "background-color 150ms var(--ease-out), color 150ms var(--ease-out)",
                 fontWeight: "500",
-                fontSize: isMobile ? "12px" : "14px",
-                background: mode === 'PEN' ? '#4a90e2' : 'transparent',
-                color: mode === 'PEN' ? 'white' : '#666'
+                fontSize: "13px",
+                background: mode === 'PEN' ? "var(--accent)" : "transparent",
+                color: mode === 'PEN' ? "#12110f" : "var(--text-secondary)"
               }}
             >
-              <PenTool size={isMobile ? 16 : 18} />
-              <span>Draw Mode</span>
+              <PenTool size={16} strokeWidth={1.5} />
+              <span>Draw</span>
             </button>
           </div>
 
@@ -504,18 +485,18 @@ export default function ChatBar({
           <div style={{ width: "100%", overflowX: "auto", display: "flex", justifyContent: "center" }}>
             <Dock 
               items={[
-                { icon: <Home size={isMobile ? 20 : 24} color="#fff" />, label: 'Home', onClick: () => window.location.href = '/' },
-                { icon: <ImagePlus size={isMobile ? 20 : 24} color="#a78bfa" />, label: 'Image', onClick: () => fileInputRef.current?.click() },
-                { icon: <Mic size={isMobile ? 20 : 24} color={isListening ? '#e74c3c' : '#fff'} className={isListening ? 'pulse' : ''} />, label: 'Dictation', onClick: toggleVoice },
-                { icon: <Settings size={isMobile ? 20 : 24} color="#fff" />, label: 'Settings', onClick: () => alert('Settings!') },
+                { icon: <Home size={18} strokeWidth={1.5} color="var(--text-primary)" />, label: 'Home', onClick: () => window.location.href = '/' },
+                { icon: <ImagePlus size={18} strokeWidth={1.5} color="var(--text-primary)" />, label: 'Image', onClick: () => fileInputRef.current?.click() },
+                { icon: <Mic size={18} strokeWidth={1.5} color={isListening ? 'var(--negative)' : 'var(--text-primary)'} />, label: isListening ? 'Listening' : 'Dictation', onClick: toggleVoice },
+                { icon: <SlidersHorizontal size={18} strokeWidth={1.5} color="var(--text-primary)" />, label: 'Fonts', onClick: () => { setMode('TEXT'); setShowFontMenu(v => !v); } },
               ]}
-              panelHeight={isMobile ? 54 : 68}
-              baseItemSize={isMobile ? 40 : 50}
-              magnification={isMobile ? 56 : 70}
+              panelHeight={isMobile ? 52 : 60}
+              baseItemSize={isMobile ? 38 : 44}
+              magnification={isMobile ? 48 : 56}
             />
           </div>
         </>
       )}
-    </motion.div>
+    </Motion.div>
   );
 }

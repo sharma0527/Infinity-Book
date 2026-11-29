@@ -13,16 +13,16 @@ export default function HybridPage({ html, setHtml, strokes, setStrokes, mode, a
 
   const pageStyle = {
     position: "absolute",
-    top: isMobile ? "75px" : "15%", // Adjust top offset so it sits beautifully below top bars on mobile
+    top: isMobile ? "16px" : "24px",
     left: "50%",
     transform: "translateX(-50%)",
     width: isMobile ? "92vw" : "480px",
-    height: isMobile ? "68vh" : "600px",
-    background: "#fdfcf7",
-    boxShadow: "0 15px 35px rgba(0,0,0,0.25), inset 0 0 40px rgba(0,0,0,0.03)",
+    height: isMobile ? "calc(100% - 180px)" : "min(560px, calc(100% - 176px))",
+    background: "var(--paper)",
+    boxShadow: "0 16px 36px rgba(0, 0, 0, 0.35), inset 0 0 32px rgba(31, 27, 22, 0.04)",
     borderRadius: "8px",
     overflow: "hidden",
-    padding: isMobile ? "20px 16px" : "40px",
+    padding: isMobile ? "20px 16px" : "36px",
     boxSizing: "border-box"
   };
 

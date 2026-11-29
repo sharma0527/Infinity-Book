@@ -1,5 +1,5 @@
 .dock-outer {
-  margin: 0 0.5rem;
+  margin: 0 8px;
   display: flex;
   max-width: 100%;
   align-items: center;
@@ -7,17 +7,18 @@
 
 .dock-panel {
   position: absolute;
-  bottom: 0.5rem;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: flex-end;
   width: fit-content;
-  gap: 1rem;
-  border-radius: 1rem;
-  background-color: #120F17;
-  border: 1px solid #222;
-  padding: 0 0.5rem 0.5rem;
+  gap: 12px;
+  border-radius: 14px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  padding: 0 8px 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .dock-item {
@@ -26,13 +27,16 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background-color: #120F17;
-  border: 1px solid #222;
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border-hairline);
   cursor: pointer;
   outline: none;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.dock-item:hover {
+  background-color: #2f2c28;
+  border-color: var(--border-strong);
 }
 
 .dock-icon {
@@ -43,15 +47,15 @@
 
 .dock-label {
   position: absolute;
-  top: -1.5rem;
+  top: -28px;
   left: 50%;
   width: fit-content;
   white-space: pre;
-  border-radius: 0.375rem;
-  border: 1px solid #222;
-  background-color: #120F17;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.75rem;
-  color: #fff;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-deepest);
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--text-primary);
   transform: translateX(-50%);
 }
