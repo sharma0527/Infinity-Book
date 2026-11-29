@@ -4,7 +4,7 @@ require('dotenv').config();
 const requiredEnv = ["MONGO_URI", "SMTP_USER", "SMTP_PASS", "JWT_SECRET"];
 for (const envVar of requiredEnv) {
   if (!process.env[envVar]) {
-    console.error(`Γ¥î CRITICAL ERROR: Environment variable ${envVar} is missing.`);
+    console.error(`[ENV] CRITICAL ERROR: Environment variable ${envVar} is missing.`);
     process.exit(1);
   }
 }
@@ -108,15 +108,15 @@ const io = new Server(server, {
 });
 
 mongoose.connection.on("connected", () => {
-  console.log("Γ£à MongoDB Reconnected");
+  console.log("[MongoDB] Connected");
 });
 
 mongoose.connection.on("disconnected", () => {
-  console.log("ΓÜá MongoDB Disconnected");
+  console.warn("[MongoDB] Disconnected");
 });
 
 mongoose.connection.on("error", (err) => {
-  console.log("Γ¥î MongoDB Error:", err);
+  console.warn("[MongoDB] Error:", err.message || err);
 });
 
 // Cache memory for real-time document sync. 
@@ -510,29 +510,29 @@ async function startServer() {
       console.warn("⚠️ MongoDB connection error:", dbErr.message);
     }
     if (conn) {
-      console.log("✅ MongoDB Connected Successfully.");
+      console.log("[MongoDB] Connected successfully.");
     } else {
-      console.warn("⚠️ MongoDB unavailable — starting server without DB persistence.");
+      console.warn("[MongoDB] Unavailable — running without MongoDB persistence (local/Firebase mode).");
     }
 
     // Bind the port immediately so health checks and /api/chat succeed.
     server.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`[Server] Running on port ${PORT}`);
     });
 
     // Verify SMTP in the background — never block server startup on this.
     (async () => {
       try {
         const { transporter } = require('./services/emailService');
-        console.log("Verifying SMTP Connection Pool...");
+        console.log("[SMTP] Verifying connection pool...");
         await transporter.verify();
-        console.log("✅ SMTP Connection Pool Ready.");
+        console.log("[SMTP] Connection pool ready.");
       } catch (err) {
-        console.error("❌ SMTP Verification Failed (Emails may fail):", err.message);
+        console.warn("[SMTP] Verification skipped/failed (update SMTP_USER/SMTP_PASS in .env to enable emails):", err.message);
       }
     })();
   } catch (err) {
-    console.error("Γ¥î CRITICAL: Server failed to start:", err);
+    console.error("[Server] CRITICAL: Failed to start:", err);
     process.exit(1);
   }
 }
